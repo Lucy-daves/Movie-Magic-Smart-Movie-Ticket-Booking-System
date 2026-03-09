@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Create Account — CinePlex{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-sm-10 col-md-7 col-lg-5">
+
+        <div class="auth-card">
+          <div class="auth-header text-center mb-4">
+            <div class="auth-logo mb-3">
+              <i class="bi bi-camera-reels-fill"></i>
+            </div>
+            <h2 class="auth-title">Create Account</h2>
+            <p class="auth-sub">Join CinePlex and start booking</p>
+          </div>
+
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for cat, msg in messages %}
+            <div class="alert cpx-alert alert-{{ 'danger' if cat == 'danger' else 'info' }} mb-3">
+              <i class="bi bi-{{ 'exclamation-circle' if cat == 'danger' else 'info-circle' }} me-2"></i>{{ msg }}
+            </div>
+            {% endfor %}
+          {% endwith %}
+
+          <form method="POST" action="{{ url_for('register') }}">
+            <div class="mb-3">
+              <label class="form-label cpx-label">Full Name</label>
+              <div class="input-group cpx-input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input type="text" name="name" class="form-control cpx-input"
+                       placeholder="Your name" required
+                       value="{{ request.form.get('name','') }}" />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label cpx-label">Email Address</label>
+              <div class="input-group cpx-input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" name="email" class="form-control cpx-input"
+                       placeholder="you@example.com" required
+                       value="{{ request.form.get('email','') }}" />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label cpx-label">Password <span class="text-muted">(min 6 chars)</span></label>
+              <div class="input-group cpx-input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input type="password" name="password" id="regPwd"
+                       class="form-control cpx-input" placeholder="••••••••"
+                       required minlength="6" />
+                <button type="button" class="input-group-text pwd-toggle"
+                        onclick="togglePwd('regPwd',this)">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label cpx-label">Confirm Password</label>
+              <div class="input-group cpx-input-group">
+                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                <input type="password" name="confirm_password" id="regCpwd"
+                       class="form-control cpx-input" placeholder="••••••••" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn cpx-btn-primary w-100 py-2 mb-3">
+              <i class="bi bi-person-plus me-2"></i>Create Account
+            </button>
+          </form>
+
+          <p class="text-center text-muted small mt-2">
+            Already have an account?
+            <a href="{{ url_for('login') }}" class="auth-link">Sign in</a>
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — CinePlex{% endblock %}
+
+{% block content %}
+<section class="cpx-section" style="padding-top:110px; min-height:100vh;">
+  <div class="container">
+
+    <div class="section-header mb-5">
+      <span class="section-tag">Your Activity</span>
+      <h2 class="section-title">My Bookings</h2>
+      <p class="section-sub">All your confirmed and past reservations</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+      <div class="alert cpx-alert alert-{{ cat }} mb-4 text-center">
+        <i class="bi bi-{{ 'check-circle' if cat == 'success' else 'exclamation-circle' }} me-2"></i>{{ msg }}
+      </div>
+      {% endfor %}
+    {% endwith %}
+
+    {% if bookings %}
+    <div class="row g-4">
+      {% for b in bookings %}
+      <div class="col-lg-6">
+        <div class="bk-card {% if b.status == 'cancelled' %}bk-cancelled{% endif %}">
+
+          <div class="bk-card-top">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="bk-id">{{ b.booking_id }}</span>
+              <span class="bk-status bk-status-{{ b.status }}">
+                <i class="bi bi-{{ 'check-circle-fill' if b.status == 'confirmed' else 'x-circle-fill' }}"></i>
+                {{ b.status | capitalize }}
+              </span>
+            </div>
+            <span class="bk-date">{{ b.created_at[:10] }}</span>
+          </div>
+
+          <h5 class="bk-movie">{{ b.movie_title }}</h5>
+
+          <div class="bk-details-grid">
+            <div class="bk-detail">
+              <i class="bi bi-geo-alt"></i>
+              <div>
+                <span class="bk-detail-label">Theatre</span>
+                <span class="bk-detail-val">{{ b.theatre }}</span>
+              </div>
+            </div>
+            <div class="bk-detail">
+              <i class="bi bi-clock"></i>
+              <div>
+                <span class="bk-detail-label">Showtime</span>
+                <span class="bk-detail-val">{{ b.showtime }}</span>
+              </div>
+            </div>
+            <div class="bk-detail">
+              <i class="bi bi-calendar3"></i>
+              <div>
+                <span class="bk-detail-label">Date</span>
+                <span class="bk-detail-val">{{ b.show_date }}</span>
+              </div>
+            </div>
+            <div class="bk-detail">
+              <i class="bi bi-people"></i>
+              <div>
+                <span class="bk-detail-label">Seats ({{ b.num_tickets }})</span>
+                <span class="bk-detail-val">{{ b.seats | join(', ') }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bk-card-footer">
+            <span class="bk-total">₹{{ b.total_price }}</span>
+            {% if b.status == 'confirmed' %}
+            <form method="POST"
+                  action="{{ url_for('cancel', booking_id=b.booking_id) }}"
+                  onsubmit="return confirm('Cancel this booking? This cannot be undone.');">
+              <button type="submit" class="btn btn-sm bk-cancel-btn">
+                <i class="bi bi-x-circle me-1"></i>Cancel
+              </button>
+            </form>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-state text-center py-5">
+      <i class="bi bi-ticket-perforated empty-icon"></i>
+      <h4 class="mt-3 mb-2">No bookings yet</h4>
+      <p class="text-muted mb-4">Book your first movie and it'll show up here.</p>
+      <a href="{{ url_for('index') }}#now-showing" class="btn cpx-btn-primary px-5">
+        Browse Movies
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

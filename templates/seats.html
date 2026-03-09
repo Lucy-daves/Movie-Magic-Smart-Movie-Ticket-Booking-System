@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}Select Seats — {{ movie.title }}{% endblock %}
+
+{% block content %}
+
+<section class="cpx-seats-section">
+  <div class="container-lg">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="details-breadcrumb mb-4 pt-5 mt-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item">
+          <a href="{{ url_for('movie_details', movie_id=movie.id) }}">{{ movie.title }}</a>
+        </li>
+        <li class="breadcrumb-item active">Select Seats</li>
+      </ol>
+    </nav>
+
+    <!-- Show info bar -->
+    <div class="show-info-bar mb-5">
+      <div class="show-info-item">
+        <i class="bi bi-film"></i>
+        <span class="show-info-label">Movie</span>
+        <span class="show-info-val">{{ movie.title }}</span>
+      </div>
+      <div class="show-info-divider"></div>
+      <div class="show-info-item">
+        <i class="bi bi-geo-alt"></i>
+        <span class="show-info-label">Theatre</span>
+        <span class="show-info-val">{{ theatre }}</span>
+      </div>
+      <div class="show-info-divider"></div>
+      <div class="show-info-item">
+        <i class="bi bi-clock"></i>
+        <span class="show-info-label">Showtime</span>
+        <span class="show-info-val">{{ showtime }}</span>
+      </div>
+    </div>
+
+    <div class="row g-4">
+
+      <!-- ── Seat map ────────────────────────────────────────────────────── -->
+      <div class="col-lg-8">
+
+        <!-- Screen label -->
+        <div class="screen-wrap mb-5">
+          <div class="screen-bar"></div>
+          <p class="screen-label">SCREEN</p>
+        </div>
+
+        <!-- Seat grid -->
+        <div class="seat-grid" id="seatGrid"
+             data-booked='{{ booked_seats }}'
+             data-movie="{{ movie.title }}"
+             data-theatre="{{ theatre }}"
+             data-showtime="{{ showtime }}"
+             data-show-date="{{ show_date }}"
+             data-movie-id="{{ movie.id }}"
+             data-price="{{ ticket_price }}">
+          <!-- Rows A–F, seats 1–10 — rendered by JS -->
+        </div>
+
+        <!-- Legend -->
+        <div class="seat-legend mt-4">
+          <div class="legend-item">
+            <div class="legend-dot available"></div><span>Available</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot selected"></div><span>Selected</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot booked"></div><span>Booked</span>
+          </div>
+        </div>
+
+      </div><!-- /seat map -->
+
+      <!-- ── Booking summary ────────────────────────────────────────────── -->
+      <div class="col-lg-4">
+        <div class="booking-summary-card sticky-top" style="top: 90px;">
+          <h5 class="summary-title">
+            <i class="bi bi-receipt me-2"></i>Booking Summary
+          </h5>
+
+          <div class="summary-movie mb-3">
+            <img src="{{ movie.poster }}" alt="{{ movie.title }}" class="summary-poster" />
+            <div>
+              <p class="summary-movie-title">{{ movie.title }}</p>
+              <p class="summary-meta">{{ movie.genre }}</p>
+            </div>
+          </div>
+
+          <hr class="summary-divider" />
+
+          <div class="summary-row">
+            <span>Theatre</span>
+            <span>{{ theatre }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Showtime</span>
+            <span>{{ showtime }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Date</span>
+            <span id="showDate">—</span>
+          </div>
+
+          <hr class="summary-divider" />
+
+          <div class="summary-row">
+            <span>Selected Seats</span>
+            <span id="selectedSeatsDisplay" class="selected-seats-text">None</span>
+          </div>
+          <div class="summary-row">
+            <span>Tickets</span>
+            <span id="ticketCount">0</span>
+          </div>
+          <div class="summary-row">
+            <span>Price per ticket</span>
+            <span>₹250</span>
+          </div>
+
+          <hr class="summary-divider" />
+
+          <div class="summary-total">
+            <span>Total</span>
+            <span id="totalPrice">₹0</span>
+          </div>
+
+          <button class="btn cpx-btn-primary w-100 mt-4 py-2" id="confirmBtn" disabled>
+            <i class="bi bi-check-circle me-2"></i>Confirm Booking
+          </button>
+          <a href="{{ url_for('movie_details', movie_id=movie.id) }}"
+             class="btn cpx-btn-outline w-100 mt-2 py-2">
+            <i class="bi bi-arrow-left me-1"></i>Change Show
+          </a>
+
+        </div><!-- /summary card -->
+      </div>
+
+    </div><!-- /row -->
+  </div><!-- /container -->
+</section>
+
+<!-- Booking loader overlay -->
+<div class="booking-loader" id="bookingLoader">
+  <div class="loader-inner">
+    <div class="loader-spinner"></div>
+    <p>Confirming your booking…</p>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  /* ── Seat Grid Renderer ─────────────────────────────────────────────────── */
+  const ROWS = ['A','B','C','D','E','F'];
+  const COLS = 10;
+
+  const grid      = document.getElementById('seatGrid');
+  const booked    = JSON.parse(grid.dataset.booked);
+  const movieTitle = grid.dataset.movie;
+  const theatre   = grid.dataset.theatre;
+  const showtime  = grid.dataset.showtime;
+  const showDate  = grid.dataset.showDate;
+  const movieId   = grid.dataset.movieId;
+  const PRICE     = parseInt(grid.dataset.price) || 250;
+
+  let selected = [];
+
+  document.getElementById('showDate').textContent = showDate;
+
+  function buildGrid() {
+    ROWS.forEach(row => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'seat-row';
+
+      // Row label
+      const label = document.createElement('span');
+      label.className = 'row-label';
+      label.textContent = row;
+      rowEl.appendChild(label);
+
+      // Seats
+      const seatsWrap = document.createElement('div');
+      seatsWrap.className = 'seats-wrap';
+
+      for (let c = 1; c <= COLS; c++) {
+        const id = `${row}${c}`;
+        const seat = document.createElement('button');
+        seat.className = 'seat';
+        seat.dataset.id = id;
+        seat.title = id;
+
+        if (booked.includes(id)) {
+          seat.classList.add('booked');
+          seat.disabled = true;
+        }
+
+        seat.addEventListener('click', () => toggleSeat(seat, id));
+        seatsWrap.appendChild(seat);
+
+        // Aisle gap after seat 5
+        if (c === 5) {
+          const gap = document.createElement('div');
+          gap.className = 'seat-aisle';
+          seatsWrap.appendChild(gap);
+        }
+      }
+
+      rowEl.appendChild(seatsWrap);
+      grid.appendChild(rowEl);
+    });
+  }
+
+  function toggleSeat(seat, id) {
+    if (seat.classList.contains('booked')) return;
+
+    if (seat.classList.contains('selected-seat')) {
+      seat.classList.remove('selected-seat');
+      selected = selected.filter(s => s !== id);
+    } else {
+      seat.classList.add('selected-seat');
+      selected.push(id);
+    }
+    updateSummary();
+  }
+
+  function updateSummary() {
+    const count = selected.length;
+    document.getElementById('ticketCount').textContent = count;
+    document.getElementById('totalPrice').textContent = `₹${count * PRICE}`;
+    document.getElementById('selectedSeatsDisplay').textContent =
+      count ? selected.join(', ') : 'None';
+    document.getElementById('confirmBtn').disabled = count === 0;
+  }
+
+  /* ── Confirm Booking ──────────────────────────────────────────────────── */
+  document.getElementById('confirmBtn').addEventListener('click', async () => {
+    if (!selected.length) return;
+
+    document.getElementById('bookingLoader').classList.add('active');
+
+    const payload = {
+      movie_id:        movieId,
+      movie_title:     movieTitle,
+      theatre:         theatre,
+      showtime:        showtime,
+      show_date:       showDate,
+      seats:           selected,
+      total_price_raw: selected.length * PRICE,
+    };
+
+    try {
+      const res  = await fetch('/confirm', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.success) {
+        window.location.href = '/confirmation';
+      }
+    } catch(e) {
+      document.getElementById('bookingLoader').classList.remove('active');
+      alert('Something went wrong. Please try again.');
+    }
+  });
+
+  buildGrid();
+</script>
+{% endblock %}

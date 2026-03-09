@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Confirmed — CinePlex{% endblock %}
+
+{% block content %}
+
+<section class="cpx-confirm-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+
+        <!-- Success animation -->
+        <div class="confirm-header text-center mb-5">
+          <div class="confirm-icon-wrap">
+            <div class="confirm-circle">
+              <i class="bi bi-check-lg"></i>
+            </div>
+            <div class="confirm-ripple r1"></div>
+            <div class="confirm-ripple r2"></div>
+          </div>
+          <h1 class="confirm-heading mt-4">Booking Confirmed!</h1>
+          <p class="confirm-sub">Your tickets have been booked successfully.</p>
+        </div>
+
+        <!-- Ticket card -->
+        <div class="ticket-card">
+
+          <!-- Ticket header -->
+          <div class="ticket-top">
+            <div class="ticket-brand">
+              <i class="bi bi-camera-reels-fill me-2"></i>CinePlex
+            </div>
+            <div class="ticket-id">
+              <span class="ticket-id-label">Booking ID</span>
+              <span class="ticket-id-val">{{ booking.booking_id }}</span>
+            </div>
+          </div>
+
+          <!-- Perforation -->
+          <div class="ticket-perf">
+            <div class="perf-circle left"></div>
+            <div class="perf-line"></div>
+            <div class="perf-circle right"></div>
+          </div>
+
+          <!-- Ticket body -->
+          <div class="ticket-body">
+            <h3 class="ticket-movie">{{ booking.movie_title }}</h3>
+
+            <div class="ticket-grid">
+              <div class="ticket-field">
+                <span class="tf-label"><i class="bi bi-geo-alt"></i> Theatre</span>
+                <span class="tf-val">{{ booking.theatre }}</span>
+              </div>
+              <div class="ticket-field">
+                <span class="tf-label"><i class="bi bi-clock"></i> Showtime</span>
+                <span class="tf-val">{{ booking.showtime }}</span>
+              </div>
+              <div class="ticket-field">
+                <span class="tf-label"><i class="bi bi-calendar3"></i> Date</span>
+                <span class="tf-val">{{ booking.date }}</span>
+              </div>
+              <div class="ticket-field">
+                <span class="tf-label"><i class="bi bi-people"></i> Seats</span>
+                <span class="tf-val">{{ booking.seats | join(', ') }}</span>
+              </div>
+            </div>
+
+            <div class="ticket-total-row">
+              <span>Total Paid</span>
+              <span class="ticket-total-amt">{{ booking.total_price }}</span>
+            </div>
+          </div>
+
+          <!-- Perforation bottom -->
+          <div class="ticket-perf">
+            <div class="perf-circle left"></div>
+            <div class="perf-line"></div>
+            <div class="perf-circle right"></div>
+          </div>
+
+          <!-- Barcode mock -->
+          <div class="ticket-barcode">
+            <div class="barcode-lines">
+              {% for i in range(40) %}
+              <div class="bc-line" style="height: {{ [20,30,25,35,18,28,22,32,24,16] | random }}px;"></div>
+              {% endfor %}
+            </div>
+            <p class="barcode-text">{{ booking.booking_id }}</p>
+          </div>
+
+        </div><!-- /ticket-card -->
+
+        <!-- CTA buttons -->
+        <div class="d-flex gap-3 justify-content-center mt-4 flex-wrap">
+          <a href="{{ url_for('index') }}" class="btn cpx-btn-primary px-5 py-2">
+            <i class="bi bi-house me-2"></i>Back to Home
+          </a>
+          <a href="{{ url_for('index') }}#now-showing" class="btn cpx-btn-outline px-5 py-2">
+            <i class="bi bi-film me-2"></i>Book Another
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

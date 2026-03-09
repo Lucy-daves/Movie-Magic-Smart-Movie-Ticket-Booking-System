@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}CinePlex — Now Showing{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO ═══════════════════════════════════════════════════════════════ -->
+<section class="cpx-hero" id="hero">
+  <!-- Rotating background images from featured movies -->
+  <div class="hero-bg-wrap">
+    {% for movie in movies[:3] %}
+    <div class="hero-bg-slide {% if loop.first %}active{% endif %}"
+         style="background-image: url('{{ movie.banner }}');"
+         data-index="{{ loop.index0 }}"></div>
+    {% endfor %}
+    <div class="hero-overlay"></div>
+  </div>
+
+  <div class="container hero-content">
+    <div class="row align-items-center min-vh-100 pt-5">
+      <div class="col-lg-7">
+        <div class="hero-badge mb-3">
+          <i class="bi bi-fire me-1"></i> Featured This Week
+        </div>
+        <h1 class="hero-title" id="heroTitle">{{ movies[0].title }}</h1>
+        <div class="hero-meta mb-3" id="heroMeta">
+          <span class="badge-genre">{{ movies[0].genre }}</span>
+          <span class="hero-rating"><i class="bi bi-star-fill"></i> {{ movies[0].rating }}</span>
+          <span class="hero-duration"><i class="bi bi-clock"></i> {{ movies[0].duration }}</span>
+        </div>
+        <p class="hero-desc mb-4" id="heroDesc">{{ movies[0].description[:160] }}…</p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="{{ url_for('movie_details', movie_id=movies[0].id) }}"
+             class="btn cpx-btn-primary px-4 py-2" id="heroBtn">
+            <i class="bi bi-ticket-perforated me-2"></i>Book Tickets
+          </a>
+          <a href="#now-showing" class="btn cpx-btn-outline px-4 py-2">
+            <i class="bi bi-grid-3x3-gap me-2"></i>All Movies
+          </a>
+        </div>
+      </div>
+
+      <!-- Floating hero poster -->
+      <div class="col-lg-4 offset-lg-1 d-none d-lg-block">
+        <div class="hero-poster-wrap">
+          <img src="{{ movies[0].poster }}" alt="{{ movies[0].title }}"
+               class="hero-poster" id="heroPoster" />
+          <div class="poster-glow"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide dots -->
+    <div class="hero-dots">
+      {% for movie in movies[:3] %}
+      <button class="hero-dot {% if loop.first %}active{% endif %}"
+              data-movie-id="{{ movie.id }}"
+              data-title="{{ movie.title }}"
+              data-genre="{{ movie.genre }}"
+              data-rating="{{ movie.rating }}"
+              data-duration="{{ movie.duration }}"
+              data-desc="{{ movie.description[:160] }}"
+              data-poster="{{ movie.poster }}"
+              data-bg="{{ movie.banner }}"
+              data-idx="{{ loop.index0 }}">
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ NOW SHOWING ════════════════════════════════════════════════════════ -->
+<section class="cpx-section" id="now-showing">
+  <div class="container">
+
+    <div class="section-header mb-5">
+      <span class="section-tag">On Screen</span>
+      <h2 class="section-title">Now Showing</h2>
+      <p class="section-sub">Handpicked titles playing at CinePlex theatres near you</p>
+    </div>
+
+    <div class="row g-4">
+      {% for movie in movies %}
+      <div class="col-6 col-md-4 col-lg-4 col-xl-2-4">
+        <div class="movie-card" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 80 }}">
+
+          <!-- Poster -->
+          <div class="movie-card-poster">
+            <img src="{{ movie.poster }}" alt="{{ movie.title }}" loading="lazy" />
+            <div class="movie-card-overlay">
+              <a href="{{ url_for('movie_details', movie_id=movie.id) }}"
+                 class="overlay-play"><i class="bi bi-play-circle-fill"></i></a>
+            </div>
+            <div class="movie-card-badge">
+              <i class="bi bi-star-fill"></i> {{ movie.rating }}
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="movie-card-body">
+            <h5 class="movie-card-title">{{ movie.title }}</h5>
+            <p class="movie-card-genre">{{ movie.genre }}</p>
+            <div class="movie-card-meta">
+              <span><i class="bi bi-clock"></i> {{ movie.duration }}</span>
+              <span>{{ movie.year }}</span>
+            </div>
+            <a href="{{ url_for('movie_details', movie_id=movie.id) }}"
+               class="btn cpx-btn-primary w-100 mt-3 btn-sm">
+              <i class="bi bi-ticket-perforated me-1"></i> Book Ticket
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ EXPERIENCE STRIP ══════════════════════════════════════════════════ -->
+<section class="cpx-strip">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-6 col-md-3">
+        <div class="strip-item">
+          <i class="bi bi-display strip-icon"></i>
+          <h6>IMAX Screens</h6>
+          <p>Breathtaking picture clarity</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="strip-item">
+          <i class="bi bi-speaker strip-icon"></i>
+          <h6>Dolby Atmos</h6>
+          <p>Immersive 3D audio</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="strip-item">
+          <i class="bi bi-phone strip-icon"></i>
+          <h6>Instant Booking</h6>
+          <p>Tickets in under 60 seconds</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="strip-item">
+          <i class="bi bi-shield-check strip-icon"></i>
+          <h6>Safe Payments</h6>
+          <p>256-bit encrypted checkout</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

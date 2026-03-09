@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} — CinePlex{% endblock %}
+
+{% block content %}
+
+<!-- ═══ DETAILS HERO (blurred backdrop) ═════════════════════════════════ -->
+<div class="details-backdrop" style="background-image: url('{{ movie.banner }}');"></div>
+<div class="details-backdrop-overlay"></div>
+
+<section class="cpx-details-section">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="details-breadcrumb mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}#now-showing">Movies</a></li>
+        <li class="breadcrumb-item active">{{ movie.title }}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-5 align-items-start">
+
+      <!-- ── Poster col ─────────────────────────────────────────────────── -->
+      <div class="col-md-4 col-lg-3">
+        <div class="details-poster-wrap">
+          <img src="{{ movie.poster }}" alt="{{ movie.title }}" class="details-poster" />
+          <div class="poster-shine"></div>
+        </div>
+      </div>
+
+      <!-- ── Info col ───────────────────────────────────────────────────── -->
+      <div class="col-md-8 col-lg-9">
+        <h1 class="details-title">{{ movie.title }}</h1>
+
+        <!-- Meta pills -->
+        <div class="details-meta mb-4">
+          <span class="meta-pill genre-pill">{{ movie.genre }}</span>
+          <span class="meta-pill">
+            <i class="bi bi-star-fill text-warning me-1"></i>{{ movie.rating }} / 10
+          </span>
+          <span class="meta-pill"><i class="bi bi-clock me-1"></i>{{ movie.duration }}</span>
+          <span class="meta-pill"><i class="bi bi-calendar3 me-1"></i>{{ movie.year }}</span>
+          <span class="meta-pill"><i class="bi bi-translate me-1"></i>{{ movie.language }}</span>
+        </div>
+
+        <p class="details-desc mb-4">{{ movie.description }}</p>
+
+        <!-- Cast -->
+        <p class="details-cast mb-5">
+          <span class="cast-label">Cast:</span> {{ movie.cast }}
+        </p>
+
+        <!-- ── Booking form ────────────────────────────────────────────── -->
+        <div class="booking-form-card">
+          <h5 class="booking-form-title mb-4">
+            <i class="bi bi-ticket-perforated me-2"></i>Select Show
+          </h5>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label cpx-label">Theatre</label>
+              <select class="form-select cpx-select" id="theatreSelect">
+                {% for theatre in theatres %}
+                <option value="{{ theatre }}">{{ theatre }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label cpx-label">Showtime</label>
+              <select class="form-select cpx-select" id="showtimeSelect">
+                {% for time in showtimes %}
+                <option value="{{ time }}">{{ time }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <a href="#" class="btn cpx-btn-primary px-5 py-2" id="proceedBtn"
+               data-movie-id="{{ movie.id }}">
+              <i class="bi bi-arrow-right-circle me-2"></i>Proceed to Seat Selection
+            </a>
+          </div>
+        </div>
+        <!-- /booking-form-card -->
+
+      </div><!-- /info col -->
+    </div><!-- /row -->
+  </div><!-- /container -->
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('proceedBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    const theatre = encodeURIComponent(document.getElementById('theatreSelect').value);
+    const showtime = encodeURIComponent(document.getElementById('showtimeSelect').value);
+    const movieId = this.dataset.movieId;
+    window.location.href = `/seats/${movieId}?theatre=${theatre}&showtime=${showtime}`;
+  });
+</script>
+{% endblock %}

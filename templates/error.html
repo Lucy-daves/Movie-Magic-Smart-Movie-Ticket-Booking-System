@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — CinePlex{% endblock %}
+
+{% block content %}
+<section class="cpx-section text-center" style="padding-top:180px; min-height:100vh;">
+  <div class="container">
+    <h1 class="error-code">{{ code }}</h1>
+    <p class="error-msg">{{ message }}</p>
+    <a href="{{ url_for('index') }}" class="btn cpx-btn-primary px-5 mt-3">
+      <i class="bi bi-house me-2"></i>Back to Home
+    </a>
+  </div>
+</section>
+{% endblock %}
